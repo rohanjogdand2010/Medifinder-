@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediFinder | Find Medicines Near You</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #f5f9ff;
+    color: #172b4d;
+}
+
+header {
+    background: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px #00000010;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #087cf0;
+}
+
+.logo span { color: #16b89a; }
+
+nav a {
+    text-decoration: none;
+    color: #34445c;
+    margin-left: 22px;
+    font-weight: 600;
+}
+
+nav a:hover { color: #087cf0; }
+
+.hero {
+    padding: 90px 7%;
+    text-align: center;
+    background: linear-gradient(135deg,#e5f3ff,#f1fffc);
+}
+
+.hero h1 {
+    font-size: 45px;
+    margin-bottom: 18px;
+}
+
+.hero h1 span { color: #087cf0; }
+
+.hero p {
+    color: #607086;
+    font-size: 17px;
+    margin-bottom: 28px;
+}
+
+.search-box {
+    background: white;
+    max-width: 650px;
+    margin: auto;
+    padding: 10px;
+    display: flex;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px #00000012;
+}
+
+.search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    padding: 14px;
+    font-size: 15px;
+    min-width: 0;
+}
+
+button {
+    background: #087cf0;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background: #0565c4; }
+
+.location-btn {
+    margin-top: 20px;
+    background: #16b89a;
+}
+
+section {
+    padding: 65px 7%;
+}
+
+.section-title {
+    font-size: 30px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #718096;
+    margin-bottom: 35px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 15px #00000009;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px #00000015;
+}
+
+.card h3 {
+    margin: 12px 0;
+    color: #087cf0;
+}
+
+.card p {
+    color: #66758a;
+    line-height: 1.6;
+}
+
+.card .emoji { font-size: 35px; }
+
+.emergency {
+    background: #fff0f0;
+    text-align: center;
+}
+
+.emergency h2 { color: #dc3535; }
+
+.form-container {
+    max-width: 600px;
+    background: white;
+    padding: 30px;
+    margin: auto;
+    border-radius: 15px;
+    box-shadow: 0 4px 20px #00000010;
+}
+
+.form-container input,
+.form-container textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #dce5ef;
+    border-radius: 8px;
+    outline-color: #087cf0;
+}
+
+.form-container textarea {
+    height: 110px;
+    resize: vertical;
+}
+
+.form-container button { width: 100%; }
+
+footer {
+    background: #102b4c;
+    color: white;
+    padding: 35px 7%;
+    text-align: center;
+}
+
+footer p {
+    margin-top: 10px;
+    color: #c5d4e5;
+}
+
+#results {
+    max-width: 650px;
+    margin: 15px auto 0;
+    text-align: left;
+}
+
+.result {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 8px;
+}
+
+@media(max-width:700px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav a {
+        margin: 0 6px;
+        font-size: 13px;
+    }
+
+    .hero h1 { font-size: 32px; }
+
+    .search-box { flex-direction: column; gap: 8px; }
+
+    .search-box input { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Medi<span>Finder</span> 💊</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#pharmacy">Pharmacies</a>
+        <a href="#emergency">Emergency</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<main>
+
+<section class="hero" id="home">
+    <h1>Find Medicines <span>Near You</span></h1>
+    <p>Discover nearby medical stores and make medicine requests easily.</p>
+
+    <div class="search-box">
+        <input type="text" id="medicine"
+        placeholder="Search medicine or pharmacy...">
+        <button onclick="searchMedicine()">Search</button>
+    </div>
+
+    <div id="results"></div>
+
+    <button class="location-btn" onclick="getLocation()">
+        📍 Detect My Location
+    </button>
+    <p id="locationStatus" style="margin-top:12px;"></p>
+</section>
+
+<section id="pharmacy">
+    <h2 class="section-title">Nearby Medical Stores</h2>
+    <p class="subtitle">Find medical stores around your location.</p>
+
+    <div class="cards">
+        <div class="card">
+            <div class="emoji">🏥</div>
+            <h3>Medical Stores</h3>
+            <p>Explore nearby pharmacies and medical shops.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">💊</div>
+            <h3>Medicine Search</h3>
+            <p>Search for medicines and check their availability.</p>
+        </div>
+
+        <div class="card">
+            <div class="emoji">🚚</div>
+            <h3>Medicine Delivery</h3>
+            <p>Send a request to a pharmacy for medicine delivery.</p>
+        </div>
+    </div>
+</section>
+
+<section class="emergency" id="emergency">
+    <h2 class="section-title">🚨 Emergency Pharmacy</h2>
+    <p class="subtitle">Find pharmacies that provide emergency assistance.</p>
+    <button onclick="getLocation()">Find Pharmacies Near Me</button>
+    <p id="emergencyStatus" style="margin-top:15px;"></p>
+</section>
+
+<section id="request">
+    <h2 class="section-title">Medicine Request</h2>
+    <p class="subtitle">Submit a medicine availability or delivery request.</p>
+
+    <div class="form-container">
+        <form onsubmit="submitRequest(event)">
+            <input type="text" id="name"
+            placeholder="Your Name" required>
+
+            <input type="tel" id="phone"
+            placeholder="Mobile Number" required>
+
+            <input type="text" id="medicineName"
+            placeholder="Medicine Name" required>
+
+            <textarea id="address"
+            placeholder="Delivery Address / Additional Details"
+            required></textarea>
+
+            <button type="submit">Submit Request</button>
+        </form>
+        <p id="formStatus" style="margin-top:15px;"></p>
+    </div>
+</section>
+
+<section id="contact">
+    <h2 class="section-title">Contact MediFinder</h2>
+    <p class="subtitle">
+        Your healthcare discovery platform.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    <h2>MediFinder 💊</h2>
+    <p>Making medicine discovery easier.</p>
+    <p>© 2026 MediFinder. All Rights Reserved.</p>
+</footer>
+
+<script>
+function searchMedicine() {
+    const query = document.getElementById("medicine").value.trim();
+    const results = document.getElementById("results");
+
+    if (!query) {
+        results.innerHTML = "<p>Please enter a medicine or pharmacy name.</p>";
+        return;
+    }
+
+    results.innerHTML = `
+        <div class="result">
+            <strong>Search:</strong> ${escapeHTML(query)}
+            <p>Live medicine and pharmacy search will be available
+            after connecting the backend.</p>
+        </div>`;
+}
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, char => ({
+        '&':'&amp;',
+        '<':'&lt;',
+        '>':'&gt;',
+        '"':'&quot;',
+        "'":'&#39;'
+    })[char]);
+}
+
+function getLocation() {
+    const status = document.getElementById("locationStatus");
+    const emergency = document.getElementById("emergencyStatus");
+
+    if (!navigator.geolocation) {
+        status.textContent = "Location is not supported by your browser.";
+        return;
+    }
+
+    status.textContent = "Requesting location permission...";
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            status.textContent = "Location detected successfully!";
+            emergency.textContent = "Location detected. Pharmacy search requires a connected map service.";
+
+            window.open(
+                `https://www.google.com/maps/search/pharmacy/@${lat},${lon},15z`,
+                "_blank"
+            );
+        },
+        () => {
+            status.textContent = "Unable to access location. Please allow location permission.";
+        }
+    );
+}
+
+function submitRequest(event) {
+    event.preventDefault();
+
+    document.getElementById("formStatus").textContent =
+        "Demo only: Request captured on this page, but not sent to a pharmacy. Connect a secure backend to submit it.";
+
+    event.target.reset();
+}
+</script>
+
+</body>
+</html>
